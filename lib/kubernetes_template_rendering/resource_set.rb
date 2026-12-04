@@ -169,6 +169,7 @@ module KubernetesTemplateRendering
       "us-west2"     => ['gcp', "GCE-us-west2"],
       "eu-central-1" => ['aws', "AWS-eu-central-1"],
       "eu-west-1"    => ['aws', "AWS-eu-west-1"],
+      "eu-west-3"    => ['aws', "AWS-eu-west-3"],
       "europe-west4" => ['gcp', "GCE-europe-west4"],
 
       # other regions
@@ -213,6 +214,11 @@ module KubernetesTemplateRendering
         "primary" => "eu-west-1a",
         "secondary" => "eu-west-1b",
         "tertiary" => "eu-west-1c"
+      },
+      "eu-west-3" => {
+        "primary" => "eu-west-3a",
+        "secondary" => "eu-west-3b",
+        "tertiary" => "eu-west-3c"
       },
       "europe-west4" => {
         "primary" => "europe-west4-a",
