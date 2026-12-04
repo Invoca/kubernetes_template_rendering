@@ -4,6 +4,10 @@ Inspired by [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 Note: this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.3] - 2026-12-04
+### Added
+- Added `eu-west-3` (AWS) to region mappings (`AWS-eu-west-3`; availability zones eu-west-3a/b/c). The availability zones follow the standard a/b/c pattern and have not yet been confirmed against the real EKS cluster.
+
 ## [0.8.2] - 2026-11-17
 ### Fixed
 - Allow ActiveSupport 8 by widening the runtime dependency from `< 8` to `< 9`, so consumers can upgrade to 8.0.5.2+ or 8.1.4.1+ for the GHSA-8474-xrp6-wh69 `safe_constantize` denial-of-service fix. Keep older ActiveSupport versions and Ruby 3.1 eligible; this compatibility change does not require all consumers to upgrade or patch older releases.
