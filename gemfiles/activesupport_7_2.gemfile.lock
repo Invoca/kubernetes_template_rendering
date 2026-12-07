@@ -1,7 +1,7 @@
 PATH
   remote: ..
   specs:
-    kubernetes_template_rendering (0.8.3)
+    kubernetes_template_rendering (0.8.4)
       activesupport (< 9)
       invoca-utils
       jsonnet

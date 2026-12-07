@@ -191,9 +191,9 @@ module KubernetesTemplateRendering
         "tertiary" => "us-east-2c"
       },
       "us-west-2" => {
-        "primary" => "us-west-2a",
-        "secondary" => "us-west-2b",
-        "tertiary" => "us-west-2c"
+        "primary" => "us-west-2b",
+        "secondary" => "us-west-2c",
+        "tertiary" => "us-west-2d"
       },
       "us-central1" => {
         "primary" => "us-central1-a",
