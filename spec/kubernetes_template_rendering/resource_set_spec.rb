@@ -645,4 +645,73 @@ RSpec.describe KubernetesTemplateRendering::ResourceSet do
       expect(File.read(File.join(base, "pr-1/mysql/pnapi-database.yaml"))).to include("kind: Deployment")
     end
   end
+
+  describe "region mappings" do
+    # Pinned copy of the entries that existed before eu-west-3 was added, to catch accidental changes.
+    let(:pre_existing_cloud_regions) do
+      {
+        "us-east-1"    => ['aws', "AWS-us-east-1"],
+        "us-east-2"    => ['aws', "AWS-us-east-2"],
+        "us-west-2"    => ['aws', "AWS-us-west-2"],
+        "us-central1"  => ['gcp', "GCE-us-central1"],
+        "us-west2"     => ['gcp', "GCE-us-west2"],
+        "eu-central-1" => ['aws', "AWS-eu-central-1"],
+        "eu-west-1"    => ['aws', "AWS-eu-west-1"],
+        "europe-west4" => ['gcp', "GCE-europe-west4"],
+        "us-east1"     => ['gcp', "GCE-us-east1"],
+        "us-west1"     => ['gcp', "GCE-us-west1"],
+        "local"        => ['',    "local"]
+      }
+    end
+
+    let(:pre_existing_availability_zones) do
+      {
+        "us-east-1"    => { "primary" => "us-east-1c",    "secondary" => "us-east-1d",    "tertiary" => "us-east-1b" },
+        "us-east-2"    => { "primary" => "us-east-2a",    "secondary" => "us-east-2b",    "tertiary" => "us-east-2c" },
+        "us-west-2"    => { "primary" => "us-west-2a",    "secondary" => "us-west-2b",    "tertiary" => "us-west-2c" },
+        "us-central1"  => { "primary" => "us-central1-a", "secondary" => "us-central1-b", "tertiary" => "us-central1-c" },
+        "us-west2"     => { "primary" => "us-west2-a",    "secondary" => "us-west2-b",    "tertiary" => "us-west2-c" },
+        "eu-central-1" => { "primary" => "eu-central-1a", "secondary" => "eu-central-1b", "tertiary" => "eu-central-1c" },
+        "eu-west-1"    => { "primary" => "eu-west-1a",    "secondary" => "eu-west-1b",    "tertiary" => "eu-west-1c" },
+        "europe-west4" => { "primary" => "europe-west4-a", "secondary" => "europe-west4-b", "tertiary" => "europe-west4-c" },
+        "local"        => {},
+        "us-west1"     => {},
+        "us-east1"     => {}
+      }
+    end
+
+    describe "eu-west-3" do
+      it "maps to the aws provider and the AWS-eu-west-3 datacenter" do
+        expect(described_class::CLOUD_REGION_TO_PROVIDER_AND_DATACENTER["eu-west-3"]).to eq(['aws', "AWS-eu-west-3"])
+      end
+
+      it "uses eu-west-3a, eu-west-3b and eu-west-3c for the primary, secondary and tertiary deploy groups" do
+        expect(described_class::AVAILABILITY_ZONE_FOR_DEPLOY_GROUP["eu-west-3"]).to eq(
+          "primary" => "eu-west-3a",
+          "secondary" => "eu-west-3b",
+          "tertiary" => "eu-west-3c"
+        )
+      end
+
+      it "sets the cloud and availability zone variables via default_region_vars" do
+        resource_set.send(:default_region_vars, "eu-west-3")
+
+        expect(resource_set.variables).to include(
+          "plain_region" => "eu-west-3",
+          "cloud_provider" => "aws",
+          "cloud_datacenter" => "AWS-eu-west-3",
+          "cloud_region" => "AWS-eu-west-3",
+          "availability_zone_for_deploy_group" => { "primary" => "eu-west-3a", "secondary" => "eu-west-3b", "tertiary" => "eu-west-3c" }
+        )
+      end
+    end
+
+    it "leaves the pre-existing CLOUD_REGION_TO_PROVIDER_AND_DATACENTER entries unchanged" do
+      expect(described_class::CLOUD_REGION_TO_PROVIDER_AND_DATACENTER).to include(pre_existing_cloud_regions)
+    end
+
+    it "leaves the pre-existing AVAILABILITY_ZONE_FOR_DEPLOY_GROUP entries unchanged" do
+      expect(described_class::AVAILABILITY_ZONE_FOR_DEPLOY_GROUP).to include(pre_existing_availability_zones)
+    end
+  end
 end
