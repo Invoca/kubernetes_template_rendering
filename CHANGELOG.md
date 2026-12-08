@@ -4,6 +4,10 @@ Inspired by [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 Note: this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.4] - 2026-12-07
+### Fixed
+- `render_templates` now reads templates as UTF-8 regardless of locale. Under a C/POSIX locale (as in CI), 0.8.3 crashed with `Encoding::InvalidByteSequenceError: "\xE2" on US-ASCII` on templates containing non-ASCII characters such as em dashes, because ActiveSupport 8.1 pulls in a `json` gem (2.9+) that no longer accepts mis-tagged US-ASCII input.
+
 ## [0.8.3] - 2026-12-04
 ### Added
 - Added `eu-west-3` (AWS) to region mappings (`AWS-eu-west-3`; availability zones eu-west-3a/b/c). The availability zones follow the standard a/b/c pattern and have not yet been confirmed against the real EKS cluster.
