@@ -29,7 +29,10 @@ module KubernetesTemplateRendering
       else
         vm.jpath_add(jsonnet_library_path)
       end
-      JSON.parse(vm.evaluate_file(template_path))
+      # The jsonnet gem tags its output with the encoding of the template path, which is the locale's
+      # (US-ASCII under LANG=C). Jsonnet output is always UTF-8 and json >= 3 refuses to transcode
+      # non-ASCII bytes out of US-ASCII.
+      JSON.parse(vm.evaluate_file(template_path).force_encoding(Encoding::UTF_8))
     end
 
     def multi_file_jsonnet_doc?(json_doc)

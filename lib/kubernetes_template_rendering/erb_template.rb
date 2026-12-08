@@ -7,7 +7,7 @@ module KubernetesTemplateRendering
     module Snippet
       def snippet(file)
         snippet = "#{File.dirname(@template_path)}/#{file}"
-        content = File.read(snippet)
+        content = File.read(snippet, encoding: "UTF-8")
         erb = ERB.new(content, trim_mode: "-")
         erb.filename = snippet
         erb.result(variables_object._binding)
@@ -59,7 +59,7 @@ module KubernetesTemplateRendering
     end
 
     def render_erb(erb_binding)
-      content = File.read(template_path)
+      content = File.read(template_path, encoding: "UTF-8")
       erb = ERB.new(content, trim_mode: "-")
       erb.filename = template_path
       erb_binding.nil? ? erb.result(variables_object._binding) : erb.result(erb_binding) # here is where we eval the template

@@ -44,10 +44,10 @@ module KubernetesTemplateRendering
           rt.each do |filename, contents|
             path = output_path(filename)
             FileUtils.mkdir_p(File.dirname(path))
-            File.write(path, contents)
+            File.write(path, contents, encoding: "UTF-8")
           end
         else
-          File.write(output_path(@output_filename), rt)
+          File.write(output_path(@output_filename), rt, encoding: "UTF-8")
         end
       end
     end

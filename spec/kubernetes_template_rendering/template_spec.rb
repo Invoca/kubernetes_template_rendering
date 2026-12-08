@@ -15,7 +15,7 @@ RSpec.describe KubernetesTemplateRendering::Template do
   describe "#render" do
     subject(:render_template) { template.render}
 
-    let(:return_erb_on_file_read) { expect(File).to receive(:read).with(path).and_return(erb) }
+    let(:return_erb_on_file_read) { expect(File).to receive(:read).with(path, encoding: "UTF-8").and_return(erb) }
     let(:template)                { klass.new(path, hash, source_repo:, variable_overrides:) }
 
     it "reads the template and renders the ERB template using the provided hash" do
@@ -268,8 +268,8 @@ RSpec.describe KubernetesTemplateRendering::Template do
     let(:snippet_erb) { "  <%= a %>=<%= b %>  " }
 
     it "reads the snippet in the same directory and renders it as an ERB template" do
-      expect(File).to receive(:read).with(path).and_return(erb)
-      expect(File).to receive(:read).with("/tmp/something").and_return(snippet_erb)
+      expect(File).to receive(:read).with(path, encoding: "UTF-8").and_return(erb)
+      expect(File).to receive(:read).with("/tmp/something", encoding: "UTF-8").and_return(snippet_erb)
       expect(template.render).to eq("value1 value2   value1=value2  ")
     end
   end

@@ -167,7 +167,7 @@ module KubernetesTemplateRendering
     end
 
     def read_definitions(path)
-      File.read(path)
+      File.read(path, encoding: "UTF-8")
     end
 
     MAX_FORKED_PROCESSES = 9
@@ -257,12 +257,12 @@ module KubernetesTemplateRendering
 
     def build_libsonnet(dir, config)
       fname = File.join(dir, 'definitions.libsonnet')
-      existing = File.exists?(fname) ? File.read(fname) : ""
+      existing = File.exists?(fname) ? File.read(fname, encoding: "UTF-8") : ""
       proposed = build_json(config)
 
       if existing != proposed
         puts("Generating updated #{Color.magenta(File.basename(fname))}")
-        File.write(fname, proposed)
+        File.write(fname, proposed, encoding: "UTF-8")
       end
     end
 

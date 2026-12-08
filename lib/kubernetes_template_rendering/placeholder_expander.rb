@@ -25,10 +25,10 @@ module KubernetesTemplateRendering
           FileUtils.mkdir_p(dest_path.dirname)
 
           mtime = source_path.mtime
-          contents = File.read(source_path)
+          contents = File.read(source_path, encoding: "UTF-8")
           contents = contents.gsub(placeholder_token, target_name)
           contents = contents.gsub(placeholder_suffix, target_suffix)
-          File.write(dest_path, contents)
+          File.write(dest_path, contents, encoding: "UTF-8")
           File.utime(mtime, mtime, dest_path)
         end
       end
