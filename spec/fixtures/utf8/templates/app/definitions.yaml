@@ -1,0 +1,5 @@
+app:
+  regions: [us-east-1]
+  colors: [orange]
+  variables:
+    owner: team—a
