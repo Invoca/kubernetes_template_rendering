@@ -8,6 +8,12 @@ Note: this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0
 ### Added
 - Added `eu-west-3` (AWS) to region mappings (`AWS-eu-west-3`; availability zones eu-west-3a/b/c). The availability zones follow the standard a/b/c pattern and have not yet been confirmed against the real EKS cluster.
 
+## [0.8.4] - 2026-12-08
+### Fixed
+- Rendering a template containing non-ASCII characters (for example an em dash in a `.jsonnet` or `.yaml.erb` file) no longer crashes with `Encoding::InvalidByteSequenceError: "\xE2" on US-ASCII` when the process has no UTF-8 locale (`LANG`/`LC_ALL` unset or `C`, as in many CI containers). Template, snippet, `definitions.yaml` and placeholder-expansion reads, and rendered-output writes, now use UTF-8 explicitly instead of `Encoding.default_external`, and Jsonnet output is parsed as UTF-8.
+- Root cause: 0.8.3 was the first published release (after 0.8.0) to allow ActiveSupport 8 (`< 9`, from 0.8.2). ActiveSupport 8.1 depends on `json`, so a fresh `gem install`/`gem exec` of 0.8.3 resolves `json` 3.x, which refuses to transcode the US-ASCII-tagged Jsonnet output that the `jsonnet` gem returns under a non-UTF-8 locale. The latent bug is in the Jsonnet/ERB read paths, not in the 0.8.3 region-mapping change.
+- Run the ActiveSupport 8.1 test matrix against `json` 2.21.2, which also rejects US-ASCII-tagged non-ASCII input, so this class of regression is caught in CI.
+
 ## [0.8.2] - 2026-11-17
 ### Fixed
 - Allow ActiveSupport 8 by widening the runtime dependency from `< 8` to `< 9`, so consumers can upgrade to 8.0.5.2+ or 8.1.4.1+ for the GHSA-8474-xrp6-wh69 `safe_constantize` denial-of-service fix. Keep older ActiveSupport versions and Ruby 3.1 eligible; this compatibility change does not require all consumers to upgrade or patch older releases.
