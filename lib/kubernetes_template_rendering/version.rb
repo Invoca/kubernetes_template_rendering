@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module KubernetesTemplateRendering
-  VERSION = "0.8.4"
+  VERSION = "0.8.5"
 end
