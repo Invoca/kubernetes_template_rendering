@@ -14,6 +14,8 @@ module KubernetesTemplateRendering
 
     class << self
       def parse_and_render(options)
+        # Templates are UTF-8; do not let a C/POSIX locale (common in CI) decode them as US-ASCII.
+        Encoding.default_external = Encoding::UTF_8
         renderer, args = parse(options)
 
         renderer.render(args)
