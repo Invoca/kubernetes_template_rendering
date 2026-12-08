@@ -9,4 +9,7 @@ require "pathname"
 require "yaml"
 require_relative "../lib/kubernetes_template_rendering/cli"
 
+# Templates are UTF-8; do not let a C/POSIX locale (common in CI) decode them as US-ASCII.
+Encoding.default_external = Encoding::UTF_8
+
 KubernetesTemplateRendering::CLI.parse_and_render(ARGV)
