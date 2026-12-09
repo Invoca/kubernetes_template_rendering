@@ -648,6 +648,8 @@ RSpec.describe KubernetesTemplateRendering::ResourceSet do
 
   describe "region mappings" do
     # Pinned copy of the entries that existed before eu-west-3 was added, to catch accidental changes.
+    # The us-west-2 availability zones are intentionally not pinned here; they were corrected from a/b/c to b/c/d
+    # and are pinned in the dedicated "us-west-2" examples below.
     let(:pre_existing_cloud_regions) do
       {
         "us-east-1"    => ['aws', "AWS-us-east-1"],
@@ -668,7 +670,6 @@ RSpec.describe KubernetesTemplateRendering::ResourceSet do
       {
         "us-east-1"    => { "primary" => "us-east-1c",    "secondary" => "us-east-1d",    "tertiary" => "us-east-1b" },
         "us-east-2"    => { "primary" => "us-east-2a",    "secondary" => "us-east-2b",    "tertiary" => "us-east-2c" },
-        "us-west-2"    => { "primary" => "us-west-2a",    "secondary" => "us-west-2b",    "tertiary" => "us-west-2c" },
         "us-central1"  => { "primary" => "us-central1-a", "secondary" => "us-central1-b", "tertiary" => "us-central1-c" },
         "us-west2"     => { "primary" => "us-west2-a",    "secondary" => "us-west2-b",    "tertiary" => "us-west2-c" },
         "eu-central-1" => { "primary" => "eu-central-1a", "secondary" => "eu-central-1b", "tertiary" => "eu-central-1c" },
@@ -678,6 +679,34 @@ RSpec.describe KubernetesTemplateRendering::ResourceSet do
         "us-west1"     => {},
         "us-east1"     => {}
       }
+    end
+
+    describe "us-west-2" do
+      it "maps to the aws provider and the AWS-us-west-2 datacenter" do
+        expect(described_class::CLOUD_REGION_TO_PROVIDER_AND_DATACENTER["us-west-2"]).to eq(['aws', "AWS-us-west-2"])
+      end
+
+      # The us-west-2 EKS clusters only have subnets in us-west-2b, us-west-2c and us-west-2d (there is no us-west-2a subnet).
+      # The set is confirmed; the primary/secondary/tertiary order is not.
+      it "uses us-west-2b, us-west-2c and us-west-2d for the primary, secondary and tertiary deploy groups" do
+        expect(described_class::AVAILABILITY_ZONE_FOR_DEPLOY_GROUP["us-west-2"]).to eq(
+          "primary" => "us-west-2b",
+          "secondary" => "us-west-2c",
+          "tertiary" => "us-west-2d"
+        )
+      end
+
+      it "sets the cloud and availability zone variables via default_region_vars" do
+        resource_set.send(:default_region_vars, "us-west-2")
+
+        expect(resource_set.variables).to include(
+          "plain_region" => "us-west-2",
+          "cloud_provider" => "aws",
+          "cloud_datacenter" => "AWS-us-west-2",
+          "cloud_region" => "AWS-us-west-2",
+          "availability_zone_for_deploy_group" => { "primary" => "us-west-2b", "secondary" => "us-west-2c", "tertiary" => "us-west-2d" }
+        )
+      end
     end
 
     describe "eu-west-3" do
