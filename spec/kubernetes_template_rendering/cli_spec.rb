@@ -152,7 +152,8 @@ RSpec.describe KubernetesTemplateRendering::CLI do
                                                  variable_overrides: nil,
                                                  source_repo: nil,
                                                  spps: [],
-                                                 only: []
+                                                 only: [],
+                                                 jsonnet_engine: nil
                                                )
                                                .and_return(renderer)
 
@@ -256,6 +257,55 @@ RSpec.describe KubernetesTemplateRendering::CLI do
     it "exits 1 with a STDERR message for an empty dotted-path segment" do
       expect(STDERR).to receive(:puts).with(/empty path segment/)
       expect { described_class.send(:parse, [render_option, "--variable-override=a..b:1", template_directory_option]) }
+        .to raise_exception(SystemExit)
+    end
+  end
+
+  describe "--jsonnet-engine flag" do
+    let(:options) { [render_option, template_directory_option] }
+
+    before do
+      FileUtils.mkdir_p(template_directory_option)
+      FileUtils.touch(File.join(template_directory_option, described_class::DEFINITIONS_FILENAME))
+    end
+
+    around do |example|
+      original = ENV.fetch("KTR_JSONNET_ENGINE", nil)
+      ENV.delete("KTR_JSONNET_ENGINE")
+      example.run
+    ensure
+      original.nil? ? ENV.delete("KTR_JSONNET_ENGINE") : ENV["KTR_JSONNET_ENGINE"] = original
+    end
+
+    it "defaults jsonnet_engine to nil on args and renderer when not provided" do
+      renderer, args = described_class.send(:parse, [render_option, template_directory_option])
+      expect(args.jsonnet_engine).to be_nil
+      expect(renderer.jsonnet_engine).to be_nil
+    end
+
+    it "parses --jsonnet-engine and passes it to args and renderer" do
+      renderer, args = described_class.send(:parse, [render_option, "--jsonnet-engine=go", template_directory_option])
+      expect(args.jsonnet_engine).to eq("go")
+      expect(renderer.jsonnet_engine).to eq("go")
+    end
+
+    it "lets --jsonnet-engine override KTR_JSONNET_ENGINE" do
+      ENV["KTR_JSONNET_ENGINE"] = "invalid"
+      renderer, args = described_class.send(:parse, [render_option, "--jsonnet-engine=cpp", template_directory_option])
+      expect(args.jsonnet_engine).to eq("cpp")
+      expect(renderer.jsonnet_engine).to eq("cpp")
+    end
+
+    it "exits 1 with a STDERR message for an invalid --jsonnet-engine value" do
+      expect(STDERR).to receive(:puts).with(/Invalid jsonnet_engine/)
+      expect { described_class.send(:parse, [render_option, "--jsonnet-engine=rust", template_directory_option]) }
+        .to raise_exception(SystemExit)
+    end
+
+    it "exits 1 with a STDERR message for an invalid KTR_JSONNET_ENGINE value" do
+      ENV["KTR_JSONNET_ENGINE"] = "rust"
+      expect(STDERR).to receive(:puts).with(/Invalid jsonnet_engine/)
+      expect { described_class.send(:parse, [render_option, template_directory_option]) }
         .to raise_exception(SystemExit)
     end
   end

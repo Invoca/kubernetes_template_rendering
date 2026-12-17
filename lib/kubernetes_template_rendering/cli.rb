@@ -4,6 +4,7 @@ require "json"
 
 require_relative "template_directory_renderer"
 require_relative "cli_arguments"
+require_relative "jsonnet_template"
 require_relative "variable_override_parser"
 
 module KubernetesTemplateRendering
@@ -33,6 +34,7 @@ module KubernetesTemplateRendering
           op.on("--[no-]fork",                                 "disable/enable fork")                                                 { args.fork = _1 }
           op.on("--makeflags=MAKEFLAGS",                       "pass through makeflags so that we can infer fork preference from -j") { args.makeflags = _1 }
           op.on("--jsonnet_library_path=JSONNET_LIBRARY_PATH", "set the jsonnet library path")                                        { args.jsonnet_library_path = _1 }
+          op.on("--jsonnet-engine=ENGINE",                     "set the jsonnet engine: cpp, go or auto (default: cpp, or KTR_JSONNET_ENGINE)") { args.jsonnet_engine = _1 }
           op.on("--cluster_type=CLUSTER_TYPE",                 "set the specific cluster type to render")                             { args.cluster_type = _1 }
           op.on("--region=REGION",                             "set the specific region to render")                                   { args.region = _1 }
           op.on("--color=COLOR",                               "set the specific color to render")                                    { args.color = _1 }
@@ -94,6 +96,13 @@ module KubernetesTemplateRendering
           exit(1)
         end
 
+        begin
+          JsonnetTemplate.resolve_engine(args.jsonnet_engine)
+        rescue ArgumentError => ex
+          STDERR.puts(ex.message)
+          exit(1)
+        end
+
         if args.variable_overrides&.any?
           puts "Variable overrides (deep-merged after definitions.yaml): #{JSON.generate(args.variable_overrides)}"
         end
@@ -113,7 +122,8 @@ module KubernetesTemplateRendering
           variable_overrides: args.variable_overrides,
           source_repo: args.source_repo,
           spps: args.spps,
-          only: args.only
+          only: args.only,
+          jsonnet_engine: args.jsonnet_engine
         )
       end
 

@@ -16,7 +16,8 @@ module KubernetesTemplateRendering
       :source_repo,
       :reconcile,
       :spps,
-      :only
+      :only,
+      :jsonnet_engine
     ) do
       def valid?
         rendered_directory && template_directory
