@@ -8,8 +8,8 @@ require_relative "../../lib/kubernetes_template_rendering/jsonnet_template"
 
 RSpec.describe KubernetesTemplateRendering::JsonnetTemplate do
   around do |example|
-    original_engine = ENV["KTR_JSONNET_ENGINE"]
-    original_path = ENV["PATH"]
+    original_engine = ENV.fetch("KTR_JSONNET_ENGINE", nil)
+    original_path = ENV.fetch("PATH", nil)
     ENV.delete("KTR_JSONNET_ENGINE")
     described_class.reset_go_jsonnet_detection!
     example.run
@@ -82,10 +82,9 @@ RSpec.describe KubernetesTemplateRendering::JsonnetTemplate do
   describe ".go_jsonnet_available? and detection caching" do
     it "returns true and caches the result when jsonnet --version reports Go implementation" do
       status = instance_double(Process::Status, success?: true)
-      expect(Open3).to receive(:capture3)
-        .with("jsonnet", "--version")
-        .once
-        .and_return(["Jsonnet commandline interpreter (Go implementation) v0.22.0\n", "", status])
+      expect(Open3).to receive(:capture3).with("jsonnet", "--version").once.and_return(
+        ["Jsonnet commandline interpreter (Go implementation) v0.22.0\n", "", status]
+      )
 
       expect(described_class.go_jsonnet_available?).to be(true)
       expect(described_class.go_jsonnet_available?).to be(true)

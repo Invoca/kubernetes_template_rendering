@@ -57,9 +57,9 @@ module KubernetesTemplateRendering
       # This is a little awkward. Potentially this could be refactored.
       def render(template_path, variables, erb_binding: nil, jsonnet_library_path: nil, jsonnet_engine: nil, source_repo: nil, variable_overrides: {})
         new(template_path, variables, source_repo:, variable_overrides:).render(
-          erb_binding: erb_binding,
-          jsonnet_library_path: jsonnet_library_path,
-          jsonnet_engine: jsonnet_engine
+          erb_binding:,
+          jsonnet_library_path:,
+          jsonnet_engine:
         )
       end
     end

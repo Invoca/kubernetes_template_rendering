@@ -34,7 +34,7 @@ module KubernetesTemplateRendering
           op.on("--[no-]fork",                                 "disable/enable fork")                                                 { args.fork = _1 }
           op.on("--makeflags=MAKEFLAGS",                       "pass through makeflags so that we can infer fork preference from -j") { args.makeflags = _1 }
           op.on("--jsonnet_library_path=JSONNET_LIBRARY_PATH", "set the jsonnet library path")                                        { args.jsonnet_library_path = _1 }
-          op.on("--jsonnet-engine=ENGINE",                     "set the jsonnet rendering engine (cpp, go, auto; default: cpp, env: KTR_JSONNET_ENGINE)") { args.jsonnet_engine = _1 }
+          op.on("--jsonnet-engine=ENGINE",                     "set the jsonnet engine: cpp, go or auto (default: cpp, or KTR_JSONNET_ENGINE)") { args.jsonnet_engine = _1 }
           op.on("--cluster_type=CLUSTER_TYPE",                 "set the specific cluster type to render")                             { args.cluster_type = _1 }
           op.on("--region=REGION",                             "set the specific region to render")                                   { args.region = _1 }
           op.on("--color=COLOR",                               "set the specific color to render")                                    { args.color = _1 }

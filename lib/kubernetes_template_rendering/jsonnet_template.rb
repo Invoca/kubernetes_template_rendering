@@ -13,7 +13,8 @@ module KubernetesTemplateRendering
 
     ENV_ENGINE_VAR = "KTR_JSONNET_ENGINE"
     DEFAULT_ENGINE = "cpp"
-    VALID_ENGINES = %w[cpp go auto].freeze
+    VALID_ENGINES = ["cpp", "go", "auto"].freeze
+    FALLBACK_ENGINES = ["go", "auto"].freeze
     GO_JSONNET_VERSION_MARKER = "Go implementation"
 
     class MultiFileJsonnetRenderError < StandardError; end
@@ -31,15 +32,16 @@ module KubernetesTemplateRendering
       end
 
       def resolve_engine(explicit_engine = nil)
-        raw =
-          if !explicit_engine.nil?
-            explicit_engine
-          else
-            env_engine = ENV[ENV_ENGINE_VAR]
-            env_engine.nil? || env_engine.empty? ? DEFAULT_ENGINE : env_engine
-          end
+        validate_engine(explicit_engine || env_engine_value || DEFAULT_ENGINE)
+      end
 
-        validate_engine(raw)
+      def uses_go_jsonnet?(engine)
+        FALLBACK_ENGINES.include?(engine)
+      end
+
+      def env_engine_value
+        value = ENV.fetch(ENV_ENGINE_VAR, nil)
+        value unless value.nil? || value.empty?
       end
 
       def go_jsonnet_available?
@@ -48,7 +50,7 @@ module KubernetesTemplateRendering
 
       def go_jsonnet_detection
         @go_jsonnet_detection_cache ||= {}
-        cache_key = ENV["PATH"]
+        cache_key = ENV.fetch("PATH", nil)
         return @go_jsonnet_detection_cache[cache_key] if @go_jsonnet_detection_cache.key?(cache_key)
 
         @go_jsonnet_detection_cache[cache_key] = detect_go_jsonnet

@@ -270,7 +270,7 @@ RSpec.describe KubernetesTemplateRendering::CLI do
     end
 
     around do |example|
-      original = ENV["KTR_JSONNET_ENGINE"]
+      original = ENV.fetch("KTR_JSONNET_ENGINE", nil)
       ENV.delete("KTR_JSONNET_ENGINE")
       example.run
     ensure

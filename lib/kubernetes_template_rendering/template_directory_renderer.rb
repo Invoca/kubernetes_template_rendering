@@ -36,16 +36,7 @@ module KubernetesTemplateRendering
     end
 
     def render(args)
-      effective_engine = args.jsonnet_engine.nil? ? @jsonnet_engine : args.jsonnet_engine
-      resolved_engine  = JsonnetTemplate.resolve_engine(effective_engine)
-      JsonnetTemplate.go_jsonnet_available? if args.fork? && %w[go auto].include?(resolved_engine)
-
-      render_args =
-        if args.jsonnet_engine.nil? && !@jsonnet_engine.nil?
-          args.dup.tap { |a| a.jsonnet_engine = @jsonnet_engine }
-        else
-          args
-        end
+      render_args = args_with_jsonnet_engine(args)
 
       if render_args.reconcile?
         sweep_scopes = collect_reconcile_scopes # validates out-of-prefix before any writes
@@ -203,6 +194,16 @@ module KubernetesTemplateRendering
           end
         end
       end
+    end
+
+    def args_with_jsonnet_engine(args)
+      render_args = args.jsonnet_engine.nil? && @jsonnet_engine ? args.dup.tap { _1.jsonnet_engine = @jsonnet_engine } : args
+
+      if render_args.fork? && JsonnetTemplate.uses_go_jsonnet?(JsonnetTemplate.resolve_engine(render_args.jsonnet_engine))
+        JsonnetTemplate.go_jsonnet_available? # warms the detection cache before forking children
+      end
+
+      render_args
     end
 
     def render_set(args, resource_set)
