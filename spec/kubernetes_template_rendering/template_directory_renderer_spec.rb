@@ -514,4 +514,57 @@ RSpec.describe KubernetesTemplateRendering::TemplateDirectoryRenderer do
     expect(FileUtils).not_to have_received(:rm_rf).with(staging_dest)
     expect(File.exist?(staging_dest)).to be(true)
   end
+
+  describe "jsonnet_engine option" do
+    before do
+      definition = {
+        "staging" => { "directory" => "%{plain_region}/staging/orange/sample-app", "variables" => variables, "regions" => ["us-east-1"], "colors" => ["orange"] }
+      }
+      File.write(File.join(template_directory, described_class::DEFINITIONS_FILENAME), definition.to_yaml)
+    end
+
+    it "validates jsonnet_engine on initialization" do
+      expect do
+        described_class.new(
+          directories: [template_directory],
+          rendered_directory: rendered_directory,
+          jsonnet_engine: "bogus"
+        )
+      end.to raise_error(ArgumentError, /Invalid jsonnet_engine/)
+    end
+
+    it "threads renderer jsonnet_engine into args when args.jsonnet_engine is nil" do
+      renderer = described_class.new(
+        directories: [template_directory],
+        rendered_directory: rendered_directory,
+        jsonnet_engine: "go"
+      )
+
+      resource_set = instance_double(KubernetesTemplateRendering::ResourceSet)
+      allow(KubernetesTemplateRendering::ResourceSet).to receive(:new).and_return(resource_set)
+      expect(resource_set).to receive(:render) do |passed_args|
+        expect(passed_args.jsonnet_engine).to eq("go")
+      end
+
+      renderer.render(args)
+      expect(args.jsonnet_engine).to be_nil
+    end
+
+    it "lets args.jsonnet_engine take precedence over renderer jsonnet_engine" do
+      renderer = described_class.new(
+        directories: [template_directory],
+        rendered_directory: rendered_directory,
+        jsonnet_engine: "cpp"
+      )
+      args.jsonnet_engine = "auto"
+
+      resource_set = instance_double(KubernetesTemplateRendering::ResourceSet)
+      allow(KubernetesTemplateRendering::ResourceSet).to receive(:new).and_return(resource_set)
+      expect(resource_set).to receive(:render) do |passed_args|
+        expect(passed_args.jsonnet_engine).to eq("auto")
+      end
+
+      renderer.render(args)
+    end
+  end
 end

@@ -7,6 +7,7 @@ require 'pathname'
 require 'yaml'
 require_relative 'resource_set'
 require_relative 'reconciler'
+require_relative 'jsonnet_template'
 require 'set'
 
 # This class points to a collection of template directories to render, and a rendered_directory to render into.
@@ -17,10 +18,10 @@ module KubernetesTemplateRendering
     SPP_FENCE_DIRNAME = "spp"
 
     attr_reader :directories, :omitted_names, :rendered_directory, :cluster_type, :region, :color,
-                :variable_overrides, :source_repo, :spps, :only
+                :variable_overrides, :source_repo, :spps, :only, :jsonnet_engine
 
     def initialize(directories:, rendered_directory:, omitted_names: [], cluster_type: nil, region: nil, color: nil,
-                   variable_overrides: nil, source_repo: nil, spps: [], only: [])
+                   variable_overrides: nil, source_repo: nil, spps: [], only: [], jsonnet_engine: nil)
       @directories        = directories_with_definitions(Array(directories))
       @omitted_names      = Array(omitted_names)
       @rendered_directory = rendered_directory
@@ -31,10 +32,22 @@ module KubernetesTemplateRendering
       @source_repo        = source_repo
       @spps               = Array(spps)
       @only               = Array(only)
+      @jsonnet_engine     = JsonnetTemplate.validate_engine(jsonnet_engine) unless jsonnet_engine.nil?
     end
 
     def render(args)
-      if args.reconcile?
+      effective_engine = args.jsonnet_engine.nil? ? @jsonnet_engine : args.jsonnet_engine
+      resolved_engine  = JsonnetTemplate.resolve_engine(effective_engine)
+      JsonnetTemplate.go_jsonnet_available? if args.fork? && %w[go auto].include?(resolved_engine)
+
+      render_args =
+        if args.jsonnet_engine.nil? && !@jsonnet_engine.nil?
+          args.dup.tap { |a| a.jsonnet_engine = @jsonnet_engine }
+        else
+          args
+        end
+
+      if render_args.reconcile?
         sweep_scopes = collect_reconcile_scopes # validates out-of-prefix before any writes
         reconciler   = Reconciler.new(@rendered_directory) # marker captured before rendering/forking
       end
@@ -45,23 +58,23 @@ module KubernetesTemplateRendering
       resource_sets.each do |name, resource_sets|
         puts "Rendering templates for definition #{Color.red(name)}..."
         resource_sets.each do |resource_set|
-          if args.fork?
+          if render_args.fork?
             if (pid = Process.fork)
               # this is the parent
               child_pids << pid
               wait_if_max_forked(child_pids, failed_processes)
             else
               # this is the child
-              render_set(args, resource_set)
+              render_set(render_args, resource_set)
               Kernel.exit!(0) # skip at_exit handlers since parent will run those
             end
           else
-            render_set(args, resource_set)
+            render_set(render_args, resource_set)
           end
         end
       end
 
-      if args.fork?
+      if render_args.fork?
         Process.waitall.each do |pid, status|
           status.success? or failed_processes << [pid, status]
         end
@@ -71,7 +84,7 @@ module KubernetesTemplateRendering
         end
       end
 
-      reconcile_sweep(reconciler, sweep_scopes) if args.reconcile?
+      reconcile_sweep(reconciler, sweep_scopes) if render_args.reconcile?
     end
 
     private

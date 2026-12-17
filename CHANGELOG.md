@@ -4,6 +4,11 @@ Inspired by [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 Note: this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Added an opt-in `go-jsonnet` CLI rendering engine selectable via `--jsonnet-engine` (`cpp`, `go`, `auto`), the `KTR_JSONNET_ENGINE` environment variable, or the `jsonnet_engine:` option on `CLIArguments`, `TemplateDirectoryRenderer`, and `JsonnetTemplate`. Default remains `cpp` (the bundled C++ `jsonnet` Ruby gem), with precedence explicit option/flag > `KTR_JSONNET_ENGINE` > `cpp`.
+- `go-jsonnet` detection verifies `jsonnet --version` reports `"Go implementation"` (caching the result per `PATH`) so a C++ `jsonnet` binary on `PATH` is never mistaken for `go-jsonnet`; `auto` quietly falls back to the C++ gem when `go-jsonnet` is unavailable, while `go` raises an actionable error. Top-level `vars` are passed via a temporary `--tla-code-file` (cleaned up automatically).
+
 ## [0.8.5] - 2026-12-08
 ### Fixed
 - Corrected the `us-west-2` (AWS) availability zones from us-west-2a/b/c to us-west-2b/c/d, because the us-west-2 EKS clusters only have subnets in us-west-2b, us-west-2c and us-west-2d. The primary/secondary/tertiary order (b/c/d) is not confirmed. No existing template renders us-west-2 yet.

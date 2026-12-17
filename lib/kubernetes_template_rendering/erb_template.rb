@@ -43,7 +43,7 @@ module KubernetesTemplateRendering
       end
     end
 
-    def render(erb_binding: nil, jsonnet_library_path: nil)
+    def render(erb_binding: nil, jsonnet_library_path: nil, jsonnet_engine: nil)
       rendered_erb = render_erb(erb_binding)
       if template_path.end_with?("yaml.erb")
         with_auto_generated_yaml_comment(sort_yaml(rendered_erb))

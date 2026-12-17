@@ -55,8 +55,12 @@ module KubernetesTemplateRendering
       # The ErbTemplate and JsonnetTemplate classes both inherit from the Template class and implement a render method.
       # However, the erb_binding parameter is used just in ErbTemplate, while the jsonnet_library_path parameter is used just in JsonnetTemplate.
       # This is a little awkward. Potentially this could be refactored.
-      def render(template_path, variables, erb_binding: nil, jsonnet_library_path: nil, source_repo: nil, variable_overrides: {})
-        new(template_path, variables, source_repo:, variable_overrides:).render(erb_binding: erb_binding, jsonnet_library_path: jsonnet_library_path)
+      def render(template_path, variables, erb_binding: nil, jsonnet_library_path: nil, jsonnet_engine: nil, source_repo: nil, variable_overrides: {})
+        new(template_path, variables, source_repo:, variable_overrides:).render(
+          erb_binding: erb_binding,
+          jsonnet_library_path: jsonnet_library_path,
+          jsonnet_engine: jsonnet_engine
+        )
       end
     end
   end

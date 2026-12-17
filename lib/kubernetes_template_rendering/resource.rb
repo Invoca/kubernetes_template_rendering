@@ -29,7 +29,14 @@ module KubernetesTemplateRendering
     private
 
     def rendered_template(args)
-      @rendered_template ||= template_klass.render(@template_path, variables, variable_overrides:, source_repo:, jsonnet_library_path: args.jsonnet_library_path)
+      @rendered_template ||= template_klass.render(
+        @template_path,
+        variables,
+        variable_overrides:,
+        source_repo:,
+        jsonnet_library_path: args.jsonnet_library_path,
+        jsonnet_engine: args.jsonnet_engine
+      )
     end
 
     def write_template(args)

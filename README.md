@@ -122,6 +122,23 @@ gem exec -g kubernetes_template_rendering render_templates \
 
 This is purely additive — the placeholder-bearing output tree is still produced, and per-SPP trees are written alongside it. Repeated `--spp` values are deduped.
 
+### Jsonnet rendering engine
+
+By default, `.jsonnet` templates are evaluated with the bundled C++ `jsonnet` Ruby gem (`cpp`). To opt into the faster `go-jsonnet` CLI when installed on `PATH`, select an engine with `--jsonnet-engine` or the `KTR_JSONNET_ENGINE` environment variable:
+
+- `cpp` *(default)*: uses the bundled C++ `jsonnet` Ruby gem.
+- `go`: invokes `go-jsonnet` (`jsonnet` on `PATH`, verified via `jsonnet --version` reporting `"Go implementation"`). Raises an error if `go-jsonnet` is unavailable or if `jsonnet` on `PATH` is the C++ binary.
+- `auto`: uses `go-jsonnet` if available on `PATH`, otherwise quietly falls back to the C++ `jsonnet` gem.
+
+Precedence: explicit option (`--jsonnet-engine` / `jsonnet_engine:`) > `KTR_JSONNET_ENGINE` > default `cpp`.
+
+```bash
+gem exec -g kubernetes_template_rendering render_templates \
+    --jsonnet-engine=go \
+    --rendered-directory path/to/resources \
+    deployment/templates
+```
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
