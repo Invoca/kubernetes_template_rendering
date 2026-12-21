@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Trigger a Buildkite Build
-      uses: "buildkite/trigger-pipeline-action@v2.0.0"
+      uses: buildkite/trigger-pipeline-action@ad8b8eadea8fc06f0afb726f54faca94ecfe5838 # v2.0.0
       with:
         buildkite_api_access_token: ${{ secrets.BUILDKITE_TRIGGER_BUILDS_TOKEN }}
         pipeline: "invoca/kubernetes-template-rendering"
