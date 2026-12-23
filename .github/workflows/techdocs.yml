@@ -38,7 +38,7 @@ jobs:
     - name: Install Python Dependencies
       run: pip3 install mkdocs-techdocs-core==1.* mkdocs-section-index==0.*
     - name: Install Node Dependencies
-      run: npm install -g @techdocs/cli
+      run: npm install -g --ignore-scripts @techdocs/cli@1.15.0
     
     - name: Generate yard documentation
       run: gem install yard yard-to_mkdocs --no-document && yard doc --plugin to_mkdocs --title "Code Documentation" --output-dir docs/code
