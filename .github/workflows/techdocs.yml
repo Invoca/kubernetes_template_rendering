@@ -23,12 +23,12 @@ jobs:
       ENTITY_KIND: 'Component'
       ENTITY_NAME: "kubernetes_template_rendering"
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2
     
     - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
     
-    - uses: actions/setup-node@v3
-    - uses: actions/setup-python@v3
+    - uses: actions/setup-node@3235b876344d2a9aa001b8d1453c930bba69e610 # v3
+    - uses: actions/setup-python@3542bca2639a428e1796aaa6a2ffef0c0f575566 # v3
       with:
         python-version: '3.11'
     
